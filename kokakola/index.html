@@ -77,12 +77,14 @@ svg text{user-select:none;-webkit-user-select:none}
 #moon{position:absolute;z-index:-1;top:10px;left:max(14px,calc(50% - 560px));width:clamp(62px,11vw,140px)}
 .snd{position:absolute;top:10px;right:max(10px,calc(50% - 590px));width:46px;height:46px;border-radius:50%;background:#fff6ec;border:3px solid var(--ink);display:grid;place-items:center;z-index:6}
 .snd svg{width:24px}
+.mus{right:max(64px,calc(50% - 536px))}
 .snd[aria-pressed=false] .wave{display:none}.snd[aria-pressed=true] .mute{display:none}
 #sign{width:min(94vw,520px);height:auto;margin-top:50px}
 .ltr path,.ltr circle,.ltr ellipse{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ltr .off{stroke:#f3a9bb;stroke-width:6.500;opacity:.55}
 .ltr .g1{stroke:#7dffc4;stroke-width:24;opacity:0}.ltr .g2{stroke:#8dffcb;stroke-width:13;opacity:0}.ltr .core{stroke:#eafff5;stroke-width:6;opacity:0}
 .ltr.on .off{opacity:0}.ltr.on .g1{opacity:.17}.ltr.on .g2{opacity:.36}.ltr.on .core{opacity:1}
+#stage .ltr.pink .off{stroke:#ff9dbb}#stage .ltr.pink .g1,#stage .ltr.pink .g2{stroke:#ff5fa0}#stage .ltr.pink .core{stroke:#fff0f6}
 .ltr.zap{animation:zap 1.1s steps(1) both}
 @keyframes zap{0%,18%,30%,52%{opacity:.25}10%,24%,40%,60%,100%{opacity:1}}
 
@@ -202,8 +204,11 @@ canvas.pad{position:absolute;touch-action:none;z-index:2}
 <main id="street">
   <h1 class="sr">Koka Kola's advent calendar</h1>
   <svg id="moon" viewBox="-60 -66 120 126" aria-hidden="true"></svg>
-  <button class="snd" id="snd" aria-pressed="true" aria-label="sound">
+  <button class="snd" id="snd" aria-pressed="true" aria-label="sound effects">
     <svg viewBox="0 0 24 24" fill="none" stroke="#4a2740" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.500v5h4l5 4v-13l-5 4z" fill="#f0709a"/><path class="wave" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="mute" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+  </button>
+  <button class="snd mus" id="mus" aria-pressed="true" aria-label="music">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4a2740" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2.500V15"/><circle cx="6.200" cy="18" r="2.900" fill="#7cc29a"/><circle cx="17.200" cy="15" r="2.900" fill="#7cc29a"/><path class="mute" d="M3 3l18 18"/></svg>
   </button>
   <svg id="sign" viewBox="0 0 460 142" aria-hidden="true"></svg>
   <div id="roof">
@@ -608,6 +613,9 @@ const element = k => ({
 }[k]);
 const token = (k, c) => `<circle r="33" cy="5" fill="${INK}"/><circle r="33" fill="${c}" stroke="${INK}" stroke-width="3.600"/><path d="M-22-14A27 27 0 0 1 4-26" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" opacity=".7"/>` + T(0, 2, .84, 0, element(k));
 
+/* D major, the key of the music, so bells and chimes always fit it */
+const SCALE = [587, 659, 740, 784, 880, 988, 1109, 1175, 1319, 1480, 1568, 1760];
+
 /* the same drawing with its lights off */
 const dim = svg => svg.replace(/#[0-9a-f]{6}/gi, h => h === INK ? h : '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(h.slice(i, i + 2), 16) * .3 + [46, 18, 58][k]).toString(16).padStart(2, '0')).join(''));
 
@@ -727,7 +735,7 @@ const DOORS = [
       c.move(g.firstChild, good ? [{ transform: `translateY(${150 - y}px)` }, { transform: 'translateY(0) scale(1.07,.82)', offset: .74 }, { transform: 'none' }] : [{ transform: `translateY(${150 - y}px)` }, { transform: `translateY(0) rotate(${px > top ? 120 : -120}deg)` }], { duration: good ? 380 : 560, easing: 'ease-in' }).then(() => {
         if (c.dead) return;
         if (good) {
-          n++; top = px; c.sfx.plop(); c.sfx.bell(440 * Math.pow(1.122, n), .02, .12); c.set('#cnt', TX(180, 112, 30, n + ' / 7', C.beet));
+          n++; top = px; c.sfx.plop(); c.sfx.bell(SCALE[n - 1], .02, .12); c.set('#cnt', TX(180, 112, 30, n + ' / 7', C.beet));
           if (n >= 7) {
             const h = yOf(6); st.insertAdjacentHTML('beforeend', T(top, h, 1, 0, syrup(50) + T(0, -6, 1, 0, butter()))); c.sfx.yay(); c.confetti(180, 170, 26);
             c.set('#be', T(48, 350, .82, 0, bear({ eyes: 'happy', mouth: 'open', hat: chefHat(.9), legs: 'none', armR: 'up' }))); c.set('#ko', T(314, 350, .82, 0, koala({ eyes: 'star', mouth: 'yum', legs: 'none', armL: 'up' }))); c.done(misses ? `seven! breakfast is now a building. (the chef also ate ${misses}.)` : 'seven, no misses! breakfast is now a building.'); return;
@@ -903,7 +911,7 @@ const DOORS = [
     };
     const choose = a => {
       [...chips.children].forEach(b => b.disabled = true); const from = depth; depth += a[1]; i++; c.sfx.plop(); c.sfx.whoosh(); c.set('#surf', ''); c.floor(c.$('#sea').style.fill = `rgb(${hex[Math.min(7, Math.round(depth / 1000))]})`);
-      c.set('#talk', speech(180, 98, a[2], { k: 8 })); swim(); c.sfx.bell(a[1] >= 1000 ? 784 : 440, .1, .15); if (a[1] >= 1000) { c.later(() => c.sfx.bell(1047, 0, .15), 120); c.hearts(180, 110, 7); }
+      c.set('#talk', speech(180, 98, a[2], { k: 8 })); swim(); c.sfx.bell(a[1] >= 1000 ? 880 : 587, .1, .15); if (a[1] >= 1000) { c.later(() => c.sfx.bell(1175, 0, .15), 120); c.hearts(180, 110, 7); }
       const t0 = performance.now(); c.loop(() => { if (depth === from) return; const p = Math.min(1, (performance.now() - t0) / 1200); if (p <= 1 && !hud.end) hud(from + (depth - from) * (1 - Math.pow(1 - p, 3))); if (p >= 1) hud.end = true; }); hud.end = false; if (c.calm) hud(depth);
       c.move('#sub', [{ transform: 'none' }, { transform: 'translateY(26px) rotate(5deg)', offset: .4 }, { transform: 'none' }], { duration: 1500, easing: 'ease-in-out' }); c.later(next, 1900);
     };
@@ -1065,7 +1073,7 @@ const DOORS = [
     const off = () => { drag = null; }; gb.addEventListener('pointerup', off); gb.addEventListener('pointercancel', off); c.tap('#gb', () => { bump(24); c.sfx.shake(); c.hint(); if (!c.calm) { ox = 26; c.later(() => { ox = -20; }, 90); } }, 'the snow globe');
   } },
 /* 20 ---------------------------------------------------- bottle band */
-{ n: 20, title: 'the koka kola band', bg: '#ffd37a', fl: '#c98553', alt: 'eight soda bottles filled to different heights, with a small conductor and a small singer', hint: 'tap the glowing bottle',
+{ n: 20, title: 'the koka kola band', quiet: 1, bg: '#ffd37a', fl: '#c98553', alt: 'eight soda bottles filled to different heights, with a small conductor and a small singer', hint: 'tap the glowing bottle',
   note: 'eight bottles, one song. follow the glowing one. you already know it.', after: 'a standing ovation from both members of the audience.',
   icon: () => T(-22, 6, .6, -5, bottle(.35, '#f0709a')) + T(6, 2, .62, 0, bottle(.65, '#7cc29a')) + T(32, 8, .58, 5, bottle(.9, '#79b7dc')),
   art: () => `${BG('#ffd37a')}${F('M-900-700H1260V60Q1000 110 900 60T700 60T540 60T360 60T180 60T0 60T-180 60T-400 60T-900 60Z', '#c22f62')}${S('M-180 60Q-90 110 0 60T180 60T360 60T540 60', INK, 3.4)}${S('M-180 48Q-90 98 0 48T180 48T360 48T540 48', '#ffd37a', 4)}${band(292, 900, '#c98553')}${S('M-900 292H1260', INK, 3.4)}<g id="ko">${T(96, 214, .72, 0, koala({ eyes: 'happy', mouth: 'open', legs: 'stand', armL: 'up', armR: 'down' }))}</g><g id="be">${T(268, 214, .72, 0, bear({ eyes: 'dot', mouth: 'smile', legs: 'stand', armL: 'wave', armR: 'hip', hat: '', front: T(-84, -122, .7, -30, S('M0 0L0-50', INK, 8) + S('M0 0L0-50', '#fff6ec', 3.4)) }))}</g><g id="row"></g>`,
@@ -1127,7 +1135,7 @@ const DOORS = [
   play(c) {
     const lit = new Set();
     c.tap('.tw', (el, i) => {
-      if (lit.has(i)) { c.sfx.boop(); return; } lit.add(i); c.hint(lit.size < 4 ? `${4 - lit.size} more` : ''); el.querySelector('.on').style.opacity = 1; [523, 659, 784, 1047].slice(0, 2).forEach((f, k) => c.sfx.bell(f * (1 + i * .125), k * .1, .16)); c.burst([78, 166, 226, 292][i], 90, [spark(0, 0, .9, '#ffe08a'), spark(0, 0, .6, '#fff')], 9, { r: 60, fall: 10 });
+      if (lit.has(i)) { c.sfx.boop(); return; } lit.add(i); c.hint(lit.size < 4 ? `${4 - lit.size} more` : ''); el.querySelector('.on').style.opacity = 1; [SCALE[i * 2], SCALE[i * 2 + 2]].forEach((f, k) => c.sfx.bell(f, k * .1, .16)); c.burst([78, 166, 226, 292][i], 90, [spark(0, 0, .9, '#ffe08a'), spark(0, 0, .6, '#fff')], 9, { r: 60, fall: 10 });
       c.$('#ref').insertAdjacentHTML('beforeend', `<path d="M${[58, 150, 212, 274][i]} 244h${[40, 32, 28, 36][i]}l-6 50h-${[28, 20, 16, 24][i]}Z" fill="${['#ff9dbb', '#d5caee', '#f2d49b', '#cdeef7'][i]}"/>`);
       if (lit.size === 4) c.later(() => { const boom = (x, y, col) => { c.burst(x, y, [`<circle r="4" fill="${col}"/>`, spark(0, 0, .8, col)], 20, { r: 80, fall: 24 }); c.sfx.hiss(.4, { f: 500, to: 200, v: .16 }); }; [[90, 40, '#ffe08a'], [270, 50, '#7dffd0'], [180, 20, '#ff9dbb'], [60, 80, '#cdeef7'], [310, 90, '#ffe08a']].forEach((b, k) => c.later(() => boom(...b), k * 330)); c.sfx.yay();
         c.later(() => { c.set('#us', T(128, 368, .94, 3, koala({ eyes: 'happy', mouth: 'open', legs: 'stand', armR: 'out', armL: 'up', neck: scarf(C.beetLt, C.beet) })) + T(240, 368, .94, -3, bear({ eyes: 'love', mouth: 'smile', legs: 'stand', armL: 'out', armR: 'down' }))); c.hearts(184, 240, 10); c.done(); }, 1300); }, 400);
@@ -1143,29 +1151,103 @@ const DOORS = [
     const flash = () => c.$('#or').insertAdjacentHTML('beforeend', [[164, 128], [196, 138], [146, 188], [216, 194], [160, 240], [204, 236], [110, 262], [250, 262], [142, 262], [222, 260], [180, 172]].map((p, i) => `<circle class="pulse" style="animation-delay:${-i * .23}s" cx="${p[0]}" cy="${p[1]}" r="5" fill="${['#ffe08a', '#ff9dbb', '#cdeef7', '#fff'][i % 4]}" stroke="${INK}" stroke-width="1.800"/>`).join(''));
     c.tap('#tr', () => {
       if (n > o.length) { c.sfx.boop(); c.jiggle('#tr', .4); c.burst(180, 84, [spark(0, 0, .9, '#ffe08a')], 8, { r: 70, fall: 0 }); return; }
-      if (n < o.length) { const q = o[n]; c.$('#or').insertAdjacentHTML('beforeend', `<g transform="translate(${q[0]} ${q[1]})"><g class="nw oc">${S('M0-16V-4', INK, 2.4)}${T(0, 6, q[2], 0, q[3]())}</g></g>`); c.move(c.$('#or').lastChild.firstChild, [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(10deg)' }, { transform: 'none' }], { duration: 320 }); c.sfx.bell(523 * Math.pow(1.0905, n), 0, .16); n++; if (n === 2) c.hint('keep going'); if (n === 5) c.hint(); if (n === o.length) c.hint('and the star'); return; }
+      if (n < o.length) { const q = o[n]; c.$('#or').insertAdjacentHTML('beforeend', `<g transform="translate(${q[0]} ${q[1]})"><g class="nw oc">${S('M0-16V-4', INK, 2.4)}${T(0, 6, q[2], 0, q[3]())}</g></g>`); c.move(c.$('#or').lastChild.firstChild, [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(10deg)' }, { transform: 'none' }], { duration: 320 }); c.sfx.bell(SCALE[n], 0, .16); n++; if (n === 2) c.hint('keep going'); if (n === 5) c.hint(); if (n === o.length) c.hint('and the star'); return; }
       n++; c.hint(); c.$('#or').insertAdjacentHTML('beforeend', `<g transform="translate(180 84)"><g class="nw oc">${star(0, 0, 2.3, C.butter, 1.6)}${mini(0, 2, .8, 'happy')}</g></g>`); c.move(c.$('#or').lastChild.firstChild, [{ transform: 'translateY(-120px) scale(.3)' }, { transform: 'translateY(4px) scale(1.2)' }, { transform: 'none' }], { duration: 520 });
       c.later(() => { flash(); c.sfx.yay(); c.confetti(180, 120, 26); c.set('#ko', T(52, 366, .86, 0, koala({ eyes: 'star', mouth: 'open', armL: 'up', armR: 'up' }))); c.set('#be', T(312, 366, .86, 0, bear({ eyes: 'happy', mouth: 'open', armL: 'up', armR: 'up', hat: santaHat() }))); const left = 24 - c.openCount(); c.done(left > 0 ? `star's on. ${left === 1 ? 'one window' : left + ' windows'} to go before the front door opens.` : ''); }, 500);
     }, 'the tree');
   } }
 ];
 
+/* ----------------------------------------------------- the soup bears */
+/* a neon sign of their own. The O is half koala, half polar bear: one fluffy ear, one small one */
+const TUBES = [[34, 'M32 9Q27 0 17 0Q3 0 3 13Q3 25 17 27.500Q33 30 33 43Q33 56 17 56Q5 56 1 47', 9], [64, 'M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32M10 21.500A11 11 0 1 1 21 9.500M53.500 20.500A7.500 7.500 0 1 0 44 11M23 30v.1M41 30v.1M27 39q5 5 10 0', 6], [38, 'M0 0V36Q0 56 19 56Q38 56 38 36V0', 11], [34, 'M0 56V0H17Q34 0 34 16Q34 32 17 32H0', 13],
+  [30, 'M15 50C3 38-3 30 1 19C4 9 13 10 15 19C17 10 26 9 29 19C33 30 27 38 15 50Z', 16], [36, 'M0 0V56H19Q36 56 36 41Q36 27 19 27H0M0 0H17Q32 0 32 13.500Q32 27 17 27', 10], [30, 'M30 0H0V56H30M0 27H25', 8], [42, 'M0 56L17 5Q21-3 25 5L42 56M9 38H33', 9], [35, 'M0 56V0H17Q34 0 34 15Q34 30 17 30H0M15 30L35 56', 9], [34, 'M32 9Q27 0 17 0Q3 0 3 13Q3 25 17 27.500Q33 30 33 43Q33 56 17 56Q5 56 1 47', 0]];
+const soupSign = () => { let x = 0; return TUBES.map(([w, d, gap], i) => { const o = `<g class="ltr sb${i === 4 ? ' pink' : ''}" transform="translate(${x} 0)">${['off', 'g1', 'g2', 'core'].map(k => `<path class="${k}" d="${d}"/>`).join('')}</g>`; x += w + gap; return o; }).join(''); };
+/* a dollop of sour cream makes a good hat */
+const dollop = () => T(0, -45, 1, 0, P('M-29 4C-40-8-26-19-18-17C-20-32 10-37 12-23C26-27 42-8 29 4Q0 15-29 4Z', '#fff') + S('M-16-4Q-2 2 14-5', '#dfe6f0', 4) + T(6, -26, 1.15, 18, dillBit(0, -4, 1.2)));
+const soak = () => `<defs><linearGradient id="late" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1140"/><stop offset=".6" stop-color="#7d2762"/><stop offset="1" stop-color="#ee7f88"/></linearGradient><clipPath id="water"><rect x="-200" y="-300" width="760" height="573"/></clipPath></defs>${BG('#2a1140')}<rect x="-900" y="-60" width="2160" height="330" fill="url(#late)"/>${stars(60, -300, -260, 960, 420, 33)}
+  <g fill="#5b1f55">${[[-130, 140, 60], [-60, 170, 50], [76, 180, 30], [112, 160, 26], [146, 186, 40], [196, 166, 30], [232, 184, 34], [350, 150, 50], [410, 120, 60], [480, 170, 60]].map(b => `<path d="M${b[0]} 280V${b[1]}h${b[2]}V280Z"/>`).join('')}</g>${T(34, 262, .66, 0, pearl('happy'))}${T(296, 262, .5, 0, jinmao())}${T(334, 262, .6, 0, shTower())}
+  <g stroke="#1c0a2b" stroke-width="3.500" stroke-linecap="round"><path d="M4 28H356M4 86H356M60 28V120M300 28V120"/></g><g transform="translate(16 37) scale(.712)">${soupSign()}</g>
+  ${P('M-900 326Q-600 306-300 324T60 322T360 324T760 318T1260 326V1100H-900Z', '#fff4ef', 3.6)}
+  ${solid('M16 268C22 334 82 372 128 374H232C278 372 338 334 344 268Z', '#fffdf9', '#d6e4f0', -9, -4, 4)}${S('M34 306q13-13 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0', '#4f8fc4', 5)}${heart(180, 342, 1.3, C.beetLt, 0, 3)}
+  ${E(180, 268, 164, 35, '#fff', 4)}${E(180, 268, 151, 28, C.soup, 3)}<ellipse cx="168" cy="262" rx="120" ry="17" fill="#d93a66"/>
+  <g clip-path="url(#water)"><g id="s1">${T(118, 306, .84, 0, koala({ eyes: 'happy', mouth: 'open', tilt: 5, legs: 'none', armL: 'up', armR: 'out', hat: dollop(), front: T(-85, -132, .46, -8, can()) }))}</g><g id="s2">${T(242, 306, .84, 0, bear({ eyes: 'happy', mouth: 'open', tilt: -5, legs: 'none', neck: '', armL: 'out', armR: 'up', hat: dollop(), front: T(86, -130, .5, 6, mug({ fill: '#79b7dc', dk: '#4f8fc4', motif: false })) }))}</g></g>
+  <g fill="none" stroke="#f58ab0" stroke-width="3.400" stroke-linecap="round"><path d="M72 273q46 13 92 0M196 273q46 13 92 0"/><path d="M58 280q12 6 26 7M276 288q14-1 26-6" opacity=".8"/></g>
+  <g class="bob">${T(52, 279, .3, -10, bao('happy'))}</g><g class="bob" style="animation-delay:-1.100s">${T(180, 285, 1, 0, creamHeart(0, 0, 1.2))}</g><g class="bob" style="animation-delay:-1.900s">${T(306, 279, .32, 14, potato('happy'))}</g>${dillBit(100, 288, .8, 70)}${dillBit(254, 290, .8, 110)}
+  ${steam(66, 236, .9, 2)}${steam(180, 226, 1, 2)}${steam(296, 236, .9, 2)}<g id="say2"></g>`;
+/* fireworks that burst into shapes: a heart, a star, a koala, a polar bear */
+const ringOf = (x, y, r, n) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.283) * r, y + Math.sin(i / n * 6.283) * r]), outside = p => Math.hypot(p[0], p[1]) > 1.03;
+const BOOMS = [
+  [Array.from({ length: 36 }, (_, i) => { const a = i / 36 * 6.283; return [Math.sin(a) ** 3 * .98, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16.5]; }), ['#ff6fa8', '#ffb3c6']],
+  [[...ringOf(0, 0, 1, 26), ...ringOf(-.98, -.72, .52, 13).filter(outside), ...ringOf(.98, -.72, .52, 13).filter(outside), [-.42, -.02], [.42, -.02], [0, .05], [0, .22], [0, .38]], ['#cfc3f5', '#fff']],
+  [Array.from({ length: 40 }, (_, i) => { const k = i / 40 * 10, j = Math.floor(k), u = k - j, v = q => { const a = -Math.PI / 2 + q * Math.PI / 5, r = q % 2 ? .46 : 1.05; return [Math.cos(a) * r, Math.sin(a) * r]; }, A = v(j), B = v(j + 1); return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]; }), ['#ffe08a', '#fff6d0']],
+  [[...ringOf(0, 0, 1, 26), ...ringOf(-.7, -.86, .35, 10).filter(outside), ...ringOf(.7, -.86, .35, 10).filter(outside), [-.4, -.06], [.4, -.06], [-.1, .2], [.1, .2], [0, .3]], ['#bfe9ff', '#fff']]
+];
+
 /* ---------------------------------------------------- the front door */
-const DINNER = { title: 'merry christmas, koka kola', bg: '#ffcfa8', fl: '#c22f62', alt: 'Christmas dinner for two: every dish from the calendar on one long table', hint: 'tap to say cheers', back: 'back outside',
+const DINNER = { full: 1, title: 'merry christmas, koka kola', bg: '#ffcfa8', fl: '#c22f62', alt: 'Christmas dinner for two: every dish from the calendar on one long table', hint: 'tap to say cheers', back: 'back outside',
   note: 'you found the last door. everything we cooked is on the table, the soup is hot, and the seat next to the polar bear is yours. it was always yours, he just also needed help carrying the pot.',
   after: 'love, baby polar bear',
-  art: () => `${BG('#ffcfa8')}${tiles(-90, 230, '#ffdfc2', '#ffd0ab', 60)}${pane(120, 34, 120, 92, '#5b1f4c', T(150, 128, .36, 0, pearl('happy')) + T(206, 128, .32, 0, shTower()))}${garland(22, 30)}${T(40, 214, .62, 0, treeP() + star(0, -112, 1.8, C.butter, 3) + ['#e4484f', '#ffd37a', '#79b7dc', '#f0709a', '#fff'].map((k, i) => `<circle class="pulse" cx="${[-20, 24, -36, 8, 44][i]}" cy="${[14, 26, 76, 66, 82][i]}" r="8" fill="${k}" stroke="${INK}" stroke-width="2.600"/>`).join(''))}${T(326, 110, .8, 0, lantern(1, '福'), 'sway')}
+  html: '<canvas class="pad" style="pointer-events:none" aria-hidden="true"></canvas>',
+  art: () => `<g id="din" style="transform-origin:180px 252px">${BG('#ffcfa8')}${tiles(-90, 230, '#ffdfc2', '#ffd0ab', 60)}${pane(120, 34, 120, 92, '#5b1f4c', T(150, 128, .36, 0, pearl('happy')) + T(206, 128, .32, 0, shTower()))}${garland(22, 30)}${T(40, 214, .62, 0, treeP() + star(0, -112, 1.8, C.butter, 3) + ['#e4484f', '#ffd37a', '#79b7dc', '#f0709a', '#fff'].map((k, i) => `<circle class="pulse" cx="${[-20, 24, -36, 8, 44][i]}" cy="${[14, 26, 76, 66, 82][i]}" r="8" fill="${k}" stroke="${INK}" stroke-width="2.600"/>`).join(''))}${T(326, 110, .8, 0, lantern(1, '福'), 'sway')}
     <g id="ko">${T(102, 262, .98, 0, koala({ eyes: 'happy', mouth: 'open', legs: 'none', noClip: 1, hat: santaHat(), armL: 'down', armR: 0 }))}</g><g id="be">${T(264, 262, .98, 0, bear({ eyes: 'happy', mouth: 'open', legs: 'none', hat: santaHat(), armR: 'down', armL: 0 }))}</g>
     <g id="c1" class="oc">${limb(128, 206, 158, 222, 164, 200, 17, '#c7c0d6')}${T(167, 180, .4, 5, can())}</g><g id="c2" class="oc">${limb(238, 206, 208, 222, 202, 200, 17, '#fffdf9')}${T(200, 182, .4, -5, TF(0, 0, 1, 0, mug({ fill: '#79b7dc', dk: '#4f8fc4', motif: false })))}</g>
     ${band(246, 900, '#c22f62')}${S('M-900 246H1260', INK, 3.6)}${F('M-900 247H1260V300q-20 16-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0t-40 0Z', '#fff6ec')}
-    ${steam(180, 214, .8, 2)}${T(180, 264, .5, 0, pot({ soup: C.soup, top: creamHeart(0, -30, 1.9) + dillBit(-40, -28) + dillBit(40, -30), face: 'happy' }))}${T(84, 274, .38, 0, steamerBase({ top: T(-40, -24, .62, 0, bao('happy')) + T(4, -20, .62, 0, bao()) + T(44, -24, .62, 0, bao('sleep')) }))}${T(278, 276, .56, 0, friedRice())}
-    ${T(26, 298, .46, 0, onigiri('k', 'happy'))}${T(58, 310, .42, 0, onigiri('b', 'happy'))}${T(124, 318, .4, 0, [0, 1, 2, 3].map(i => T((i % 2) * 6 - 3, 18 - i * 17, 1, 0, pancake())).join('') + T(0, -46, 1, 0, syrup(46) + butter()))}${T(186, 326, .5, 0, bowl({ top: creamHeart(0, -13, 1.6) }))}${T(238, 338, .3, -8, cookie('k'))}${T(274, 340, .3, 6, cookie('b'))}${T(330, 304, .44, 0, mug({ top: T(-12, -36, .2, 0, headK({ eyes: 'happy' })) + T(14, -37, .2, 0, headB({ eyes: 'happy' })) }))}<rect id="hit" x="-300" y="-200" width="960" height="900" fill="transparent"/>`,
+    ${steam(180, 214, .8, 2)}<g id="pot2" class="ob">${T(180, 264, .5, 0, pot({ soup: C.soup, top: creamHeart(0, -30, 1.9) + dillBit(-40, -28) + dillBit(40, -30), face: 'happy' }))}</g>${T(84, 274, .38, 0, steamerBase({ top: T(-40, -24, .62, 0, bao('happy')) + T(4, -20, .62, 0, bao()) + T(44, -24, .62, 0, bao('sleep')) }))}${T(278, 276, .56, 0, friedRice())}
+    ${T(26, 298, .46, 0, onigiri('k', 'happy'))}${T(58, 310, .42, 0, onigiri('b', 'happy'))}${T(124, 318, .4, 0, [0, 1, 2, 3].map(i => T((i % 2) * 6 - 3, 18 - i * 17, 1, 0, pancake())).join('') + T(0, -46, 1, 0, syrup(46) + butter()))}${T(186, 326, .5, 0, bowl({ top: creamHeart(0, -13, 1.6) }))}${T(238, 338, .3, -8, cookie('k'))}${T(274, 340, .3, 6, cookie('b'))}${T(330, 304, .44, 0, mug({ top: T(-12, -36, .2, 0, headK({ eyes: 'happy' })) + T(14, -37, .2, 0, headB({ eyes: 'happy' })) }))}</g><g id="soak" style="display:none">${soak()}</g><rect id="flood" x="-900" y="-700" width="2160" height="1900" fill="${C.soup}" opacity="0"/><g id="talk"></g><rect id="hit" x="-300" y="-200" width="960" height="900" fill="transparent"/>`,
   play(c) {
-    let n = 0; c.later(() => { c.confetti(180, 150, 30, 190); c.sfx.yay(); }, 500);
-    c.tap('#hit', () => {
-      n++; c.hint(); if (n > 3) { c.hearts(183, 120, 7, 110); c.sfx.boop(); return; } c.move('#c1', [{ transform: 'none' }, { transform: 'translate(8px,-7px) rotate(7deg)' }, { transform: 'none' }], { duration: 340 }); c.move('#c2', [{ transform: 'none' }, { transform: 'translate(-8px,-7px) rotate(-7deg)' }, { transform: 'none' }], { duration: 340 });
-      c.later(() => { c.sfx.bell(1568, 0, .2); c.sfx.bell(2093, .03, .12); c.burst(184, 170, [spark(0, 0, .9, '#fff'), spark(0, 0, .7, '#ffe08a')], 9, { r: 46, fall: 0 }); c.hearts(183, 140, 6 + n * 2, 120); }, 150);
-      if (n === 1) c.done(); if (n === 3) c.later(() => { c.confetti(180, 150, 40, 200); c.set('#c1', ''); c.set('#c2', ''); c.set('#ko', T(130, 262, .98, 9, koala({ eyes: 'happy', mouth: 'smile', puff: 1, legs: 'none', noClip: 1, hat: santaHat(), armL: 'down', armR: 'down' }))); c.set('#be', T(236, 262, .98, -9, bear({ eyes: 'happy', mouth: 'smile', puff: 1, legs: 'none', hat: santaHat(), armR: 'down', armL: 'down' }))); }, 380);
+    let n = 0, soup = false, busy = false, next = 0, lines = 0; const cv = c.$('.pad'), g = cv.getContext('2d'), D = Math.min(2, devicePixelRatio || 1); let f = c.fit();
+    c.watch(() => { f = c.fit(); cv.style.inset = '0'; cv.style.width = f.W + 'px'; cv.style.height = f.H + 'px'; cv.width = f.W * D; cv.height = f.H * D; });
+    c.later(() => { if (!n) { c.confetti(180, 150, 30, 190); c.sfx.yay(); } }, 500);
+
+    /* fireworks and falling snow, drawn in picture coordinates */
+    const sky = [], snow = Array.from({ length: 34 }, () => ({ x: rnd(-60, 420), y: rnd(-60, 380), r: rnd(1, 2.6), v: rnd(12, 30), p: rnd(0, 6) }));
+    const dot = (x, y, r, col, al) => { g.globalAlpha = al * .22; g.fillStyle = col; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.globalAlpha = al; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    c.loop(dt => {
+      if (!soup) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(D * f.k, 0, 0, D * f.k, D * f.x, D * f.y); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff';
+      for (const q of snow) { q.y += q.v * dt; q.p += dt; if (q.y > 390) { q.y = -60; q.x = rnd(-60, 420); } g.globalAlpha = .75; g.beginPath(); g.arc(q.x + Math.sin(q.p) * 6, q.y, q.r, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'lighter';
+      for (let i = sky.length; i--;) {
+        const b = sky[i]; b.t += dt;
+        if (b.t < .55) { const u = 1 - Math.pow(1 - b.t / .55, 2); for (let k = 0; k < 5; k++) dot(b.x + Math.sin(b.t * 30 + k) * .8, 236 + (b.y - 236) * Math.max(0, u - k * .035), 1.8 - k * .3, '#ffe8b0', .9 - k * .17); continue; }
+        if (!b.hit) { b.hit = 1; c.sfx.hiss(.55, { f: 420, to: 110, v: .3, q: .6 }); for (let k = 0; k < 5; k++) c.sfx.hiss(.05, { t: .25 + k * .09 + Math.random() * .05, f: 5200, v: .05 }); }
+        const t = b.t - .55, e = 1 - Math.exp(-t * 5), al = Math.max(0, Math.min(1, (2.1 - t) / 1.1)); if (!al) { sky.splice(i, 1); continue; }
+        b.pts.forEach((p, k) => dot(b.x + p[0] * b.r * e, b.y + p[1] * b.r * e + 7 * t * t, 1.9 + (k % 3) * .25, b.col[k % 2], al * (t > .9 ? .72 + .28 * Math.sin(t * 24 + k * 2) : 1)));
+      }
+    });
+    const fire = (x, y, r = 40) => { if (c.calm || sky.length > 7) return; const [pts, col] = BOOMS[next++ % BOOMS.length]; sky.push({ x, y, r, pts, col, t: 0 }); c.sfx.tone(260, { to: 900, d: .5, v: .045 }); };
+
+    /* third toast: into the pot, and out the other side */
+    const dive = () => {
+      busy = true; c.hint(); c.music.hush(); c.sfx.hiss(1.3, { f: 180, to: 800, v: .22, q: 1.4 }); c.move('#pot2', [0, -5, 6, -7, 7, -5, 0].map(r => ({ transform: `rotate(${r}deg) scale(${1 + Math.abs(r) * .012})` })), { duration: 950 });
+      c.later(() => { c.set('#talk', ''); c.sfx.whoosh(); c.move('#din', [{ transform: 'none' }, { transform: 'scale(8)' }], { duration: 950, easing: 'cubic-bezier(.6,0,.85,.4)' }); c.move('#flood', [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], { duration: 950 }); }, 1150);
+      c.later(() => {
+        c.sfx.plop(); c.$('#din').style.display = 'none'; c.$('#soak').style.display = ''; soup = true; c.floor('#fff4ef');
+        c.note('the soup bears', 'that\'s us. one koala, one polar bear, one very big bowl of borsch. there are only two soup bears in the whole world, and they found each other.');
+        c.move('#flood', [{ opacity: 1 }, { opacity: 0 }], { duration: 650 });
+        [['#s1', 118, 420], ['#s2', 242, 760]].forEach(([w, x, wait]) => { c.move(w, [{ transform: 'translateY(150px)' }, { transform: 'translateY(-16px)', offset: .6 }, { transform: 'none' }], { duration: 640, delay: wait }); c.later(() => { c.sfx.plop(); c.burst(x, 262, [`<circle r="5" fill="${C.soup}"/>`, '<circle r="3.500" fill="#f0709a"/>'], 13, { up: 1, r: 74, fall: 70 }); }, wait + 200); });
+      }, 2250);
+      const order = [0, 1, 2, 3, 5, 6, 7, 8, 9, 4], tune = [0, 2, 4, 5, 7, 5, 7, 8, 9, 11], glow = i => { const t = c.$$('.sb')[i]; t.classList.add('on', 'zap'); };
+      order.forEach((i, k) => c.later(() => {
+        glow(i); c.sfx.tone(120, { d: .05, type: 'sawtooth', v: .06 }); c.sfx.bell(SCALE[tune[k]], .03, .17);
+        if (i !== 4) return;                                                   // the heart comes on last, and the chorus with it
+        c.music.leap(24); c.soupBears(); c.hearts(180, 150, 12, 120); c.later(() => { busy = false; c.hint('tap the sky, or the bears'); }, 900);
+        [[92, 122], [266, 116], [180, 104], [322, 122], [42, 118], [214, 126], [138, 108], [290, 104]].forEach((p, j) => c.later(() => fire(p[0], p[1], 34 + (j % 3) * 7), 150 + j * 620));
+      }, 3750 + k * 185));
+    };
+    const quip = ['soup bears!', 'more dill?', 'we live here now', 'never getting out', 'to us!', 'best soup of my life'];
+    const toast = [[262, 74, 'to koka kola!'], [106, 74, 'to baby polar bear!'], [184, 74, 'to the soup bears!']];
+    c.tap('#hit', (el, i, e) => {
+      if (busy) return;
+      if (soup) {
+        const p = e && e.clientX ? c.pt(e) : { x: rnd(60, 300), y: 110 }; c.hint();
+        if (p.y < 160) return fire(Math.max(40, Math.min(320, p.x)), Math.max(-10, Math.min(150, p.y)), 40);
+        const w = p.x < 180 ? ['#s1', 118] : ['#s2', 242]; c.sfx.plop(); c.move(w[0], [{ transform: 'none' }, { transform: 'translateY(12px)' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], { duration: 420 }); c.burst(w[1], 264, [`<circle r="4.500" fill="${C.soup}"/>`, '<circle r="3" fill="#f0709a"/>'], 9, { up: 1, r: 60, fall: 60 }); c.hearts(w[1], 170, 4, 60);
+        c.set('#say2', speech(w[1], 140, quip[lines++ % quip.length])); clearTimeout(c.q); c.q = c.later(() => c.set('#say2', ''), 1500); return;
+      }
+      n++; c.move('#c1', [{ transform: 'none' }, { transform: 'translate(8px,-7px) rotate(7deg)' }, { transform: 'none' }], { duration: 340 }); c.move('#c2', [{ transform: 'none' }, { transform: 'translate(-8px,-7px) rotate(-7deg)' }, { transform: 'none' }], { duration: 340 });
+      c.later(() => { c.sfx.bell(1760, 0, .2); c.sfx.bell(2349, .03, .12); c.burst(184, 170, [spark(0, 0, .9, '#fff'), spark(0, 0, .7, '#ffe08a')], 9, { r: 46, fall: 0 }); c.hearts(183, 140, 6 + n * 2, 120); }, 150);
+      const t = toast[Math.min(n, 3) - 1]; c.set('#talk', speech(t[0], t[1], t[2], { k: 9 })); if (n === 1) { c.done(); c.hint('cheers again'); } if (n === 2) c.hint('one more, for both of you'); if (n === 3) dive();
     }, 'cheers');
   } };
 
@@ -1181,26 +1263,26 @@ const NS = 'http://www.w3.org/2000/svg';
 
 /* which windows are open: remembered on this device only */
 const KEY = 'koka-advent-v1';
-const state = { open: [], snd: true, dinner: false };
+const state = { open: [], snd: true, mus: true, dinner: false, soup: false };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if (!Array.isArray(state.open)) state.open = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 /* ------------------------------------------------------------ sound */
 let ac, out, noise;
-const audio = () => {
-  if (!state.snd) return null;
+const wake = () => {
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      out = ac.createGain(); out.gain.value = .55; out.connect(ac.destination);
+      out = ac.createGain(); out.gain.value = .95; out.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running' && !document.hidden) ac.resume();
     return ac;
   } catch { return null; }
 };
+const audio = () => state.snd ? wake() : null;
 const tone = (f, { t = 0, d = .2, type = 'sine', v = .22, to } = {}) => {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t;
@@ -1227,7 +1309,7 @@ const sfx = {
   sizzle: () => hiss(.9, { f: 4200, q: .7, v: .13 }),
   shake: () => hiss(.12, { f: 5200, q: 1, v: .14 }),
   bell: (f, t = 0, v = .2) => { tone(f, { t, d: .75, v }); tone(f * 2.01, { t, d: .4, v: v * .3 }); tone(f * 3, { t, d: .16, v: v * .14 }); },
-  yay: () => [523, 659, 784, 1047].forEach((f, i) => sfx.bell(f, i * .085, .15)),
+  yay: () => [587, 740, 880, 1175].forEach((f, i) => sfx.bell(f, i * .085, .15)),
   aww: () => [392, 330].forEach((f, i) => tone(f, { t: i * .16, d: .28, type: 'triangle', v: .16 })),
   buzz: () => { [0, .1, .24, .38].forEach(t => tone(120, { t, d: .05, type: 'sawtooth', v: .07 })); sfx.bell(988, .5, .14); sfx.bell(1319, .62, .14); }
 };
@@ -1235,6 +1317,44 @@ const sndBtn = $('#snd');
 const showSnd = () => { sndBtn.setAttribute('aria-pressed', String(state.snd)); };
 sndBtn.onclick = () => { state.snd = !state.snd; save(); showSnd(); sfx.boop(); };
 showSnd();
+
+/* ------------------------------------------------------------ music
+   An original instrumental loop, 48 bars. Browsers allow no sound before a tap, so it starts on the
+   first one. Inside a room it drops back and goes a little muffled, as if it were out on the street. */
+const MUSIC = '/kokakola/music.mp3', LAP = 4704000 / 44100;
+let song = null, vol, wall, file = null, starting = false, inside = null, soft = false;
+const getSong = () => file || (file = fetch(MUSIC).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { file = null; return null; }));
+const mixSong = (ease = .35) => {
+  if (!song) return; const near = !inside || inside.full;
+  vol.gain.setTargetAtTime(!state.mus || (inside && inside.quiet) ? 0 : soft ? .05 : near ? .44 : .3, ac.currentTime, ease);
+  wall.frequency.setTargetAtTime(near ? 18000 : 4200, ac.currentTime, ease);
+};
+const spin = (data, bar, ease) => {
+  song = ac.createBufferSource(); wall = ac.createBiquadFilter(); vol = ac.createGain();
+  /* the file holds one lap plus a spare second, so any stretch exactly one lap long repeats without a gap */
+  song.buffer = data; song.loop = true; song.loopStart = .3; song.loopEnd = .3 + LAP;
+  wall.type = 'lowpass'; wall.frequency.value = 18000; vol.gain.value = 0;
+  song.connect(wall).connect(vol).connect(ac.destination); song.start(0, .3 + LAP * bar / 48); mixSong(ease);
+};
+/* for the soup bears: go nearly silent, then come back in on the chorus (bar 24) */
+const music = {
+  hush: () => { soft = true; mixSong(.25); },
+  leap: bar => { soft = false; if (!song) return; const t = ac.currentTime, old = song; vol.gain.cancelScheduledValues(t); vol.gain.setTargetAtTime(0, t, .03); old.stop(t + .3); spin(old.buffer, bar, .02); }
+};
+const startSong = async () => {
+  if (song || starting || !state.mus || !wake()) return; starting = true;
+  try {
+    const raw = await getSong(); if (!raw) return; const data = await ac.decodeAudioData(raw);
+    spin(data, 4, .8);
+  } catch { file = null; } finally { starting = false; }
+};
+const nudge = () => { if (state.snd || state.mus) wake(); startSong(); };
+['pointerup', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, nudge, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+if (state.mus) addEventListener('load', () => setTimeout(getSong, 900));
+const musBtn = $('#mus'), showMus = () => musBtn.setAttribute('aria-pressed', String(state.mus));
+musBtn.onclick = () => { state.mus = !state.mus; save(); showMus(); startSong(); mixSong(.15); };
+showMus();
 
 /* --------------------------------------------------------- the street */
 $('#moon').innerHTML = `<g><circle cx="-33" cy="-36" r="15" fill="#ffe9c4"/><circle cx="33" cy="-36" r="15" fill="#ffe9c4"/><circle cx="-33" cy="-35" r="7.500" fill="#ffc2b0"/><circle cx="33" cy="-35" r="7.500" fill="#ffc2b0"/>${moonP(46, '#fff1d6', '#ffd6b8')}<g transform="translate(-3 4)"><path d="M-22 0q5 6 10 0M10 0q5 6 10 0" fill="none" stroke="#a8566f" stroke-width="3" stroke-linecap="round"/><path d="M-4 9q3 4 6 0" fill="none" stroke="#a8566f" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="-24" cy="10" rx="5" ry="3.200" fill="#ff9db0" opacity=".7"/><ellipse cx="22" cy="10" rx="5" ry="3.200" fill="#ff9db0" opacity=".7"/></g></g>`;
@@ -1250,7 +1370,7 @@ const letters = ['K', 'Ok', 'K', 'A', 'K', 'Ob', 'L', 'A'], gapAfter = [9, 7, 10
   let x = 14, o = '';
   letters.forEach((l, i) => { const [w, d] = GLYPH[l]; o += `<g class="ltr" transform="translate(${x} 30)">${['off', 'g1', 'g2', 'core'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`; x += w + gapAfter[i]; });
   $('#sign').innerHTML = `<g stroke="#33102a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M6 24H454M6 96H454M40 24V142M160 24V142M300 24V142M420 24V142M40 96L100 142M420 96L360 142"/></g>${o}` +
-    `<path d="M150 96V108M310 96V108" stroke="#33102a" stroke-width="4"/>` + R(118, 106, 224, 36, 10, '#fff6ec', 3.6) + TX(230, 131, 21, 'advent calendar', INK);
+    `<path d="M150 96V108M310 96V108" stroke="#33102a" stroke-width="4"/>` + R(118, 106, 224, 36, 10, '#fff6ec', 3.6) + TX(230, 131, 21, 'advent calendar', INK, 'id="board"');
 }
 
 /* skyline behind the roof and out to the sides */
@@ -1314,8 +1434,9 @@ const paintWin = (n) => {
 };
 const paintSign = (fresh) => {
   const lit = Math.floor(state.open.length / 3);
-  $$('.ltr').forEach((g, i) => { g.classList.toggle('on', i < lit); g.classList.toggle('zap', !!fresh && i === lit - 1); });
+  $$('#sign .ltr').forEach((g, i) => { g.classList.toggle('on', i < lit); g.classList.toggle('zap', !!fresh && i === lit - 1); });
   $('#door').classList.toggle('ready', state.open.length >= 24);
+  const board = $('#board'); board.textContent = state.soup ? 'home of the soup bears' : 'advent calendar'; board.setAttribute('font-size', state.soup ? 17.5 : 21);
 };
 const say = t => { $('#say').textContent = t; };
 const status = () => {
@@ -1356,6 +1477,8 @@ const makeCtx = d => {
     loop: f => { let last = performance.now(); const tick = t => { if (dead) return; f(Math.min(.05, (t - last) / 1000), t / 1000); last = t; frames.add(requestAnimationFrame(tick)); }; frames.add(requestAnimationFrame(tick)); },
     /* make something tappable by finger, mouse or keyboard */
     tap: (sel, f, label) => $$(sel, stage).forEach((el, i) => { el.classList.add('tap'); if (el.namespaceURI === NS) { el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); if (label) el.setAttribute('aria-label', typeof label === 'function' ? label(i) : label); } el.addEventListener('click', e => { audio(); f(el, i, e); }); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { if (el.namespaceURI === NS) { e.preventDefault(); f(el, i, e); } } }); }),
+    music, soupBears: () => { state.soup = true; save(); paintSign(); },
+    note: (t, n) => { [['#ttl', t], ['#note', n]].forEach(([q, x]) => { const el = $(q); el.textContent = x; if (!calm) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); }); },
     floor: col => room.style.setProperty('--bg', col),
     set: (sel, html) => { const el = $(sel, stage); if (el) el.innerHTML = html; return el; },
     hint: t => { const h = $('.hint', stage); if (!h) return; if (t) { h.textContent = t; h.classList.remove('gone'); } else h.classList.add('gone'); },
@@ -1395,7 +1518,7 @@ const enter = (d, el) => {
   room.style.setProperty('--bg', d.fl || d.bg);
   stage.innerHTML = `<svg viewBox="0 0 360 380" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${d.alt}">${d.art()}<g class="fx" pointer-events="none"></g></svg>${d.html || ''}${d.hint ? `<div class="hint${d.top ? ' top' : ''}">${d.hint}</div>` : ''}`;
   room.showModal(); document.body.classList.add('busy');
-  live = makeCtx(d);
+  live = makeCtx(d); inside = d; mixSong();
   const r = el.getBoundingClientRect(), R0 = room.getBoundingClientRect();
   if (!calm) {
     const ins = `inset(${Math.max(0, r.top - R0.top)}px ${Math.max(0, R0.right - r.right)}px ${Math.max(0, R0.bottom - r.bottom)}px ${Math.max(0, r.left - R0.left)}px round 16px)`;
@@ -1408,7 +1531,7 @@ const enter = (d, el) => {
 const leave = () => {
   if (!room.open) return;
   live && live.kill(); live = null;
-  const fin = () => { room.close(); document.body.classList.remove('busy'); stage.innerHTML = ''; after(); };
+  const fin = () => { inside = null; soft = false; mixSong(); room.close(); document.body.classList.remove('busy'); stage.innerHTML = ''; after(); };
   if (calm || !from) return fin();
   const r = from.getBoundingClientRect(), R0 = room.getBoundingClientRect();
   const ins = `inset(${Math.max(0, r.top - R0.top)}px ${Math.max(0, R0.right - r.right)}px ${Math.max(0, R0.bottom - r.bottom)}px ${Math.max(0, r.left - R0.left)}px round 16px)`;
@@ -1433,7 +1556,7 @@ $('#grid').addEventListener('click', e => {
   const n = +b.dataset.n, d = byN(n); audio();
   if (isOpen(n)) { sfx.pop(); return enter(d, b); }
   state.open.push(n); save(); paintWin(n);
-  sfx.knock(); sfx.bell(784, .12, .13); sfx.bell(1047, .22, .13);
+  sfx.knock(); sfx.bell(880, .12, .13); sfx.bell(1175, .22, .13);
   if (state.open.length % 3 === 0) pending = 'letter';
   opening = true;
   setTimeout(() => enter(d, b), calm ? 0 : 620);
@@ -1470,7 +1593,7 @@ let sure = 0;
 $('#reset').onclick = e => {
   if (!sure) { sure = setTimeout(() => { sure = 0; $('#reset').textContent = 'close all the windows'; }, 3500); e.target.textContent = 'tap again to close them all'; return; }
   clearTimeout(sure); sure = 0; e.target.textContent = 'close all the windows';
-  state.open = []; state.dinner = false; save(); DOORS.forEach(d => paintWin(d.n)); paintSign(); crew(); say(status()); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  state.open = []; state.dinner = state.soup = false; save(); DOORS.forEach(d => paintWin(d.n)); paintSign(); crew(); say(status()); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
 };
 
 DOORS.forEach(d => paintWin(d.n)); paintSign(); crew(); if (state.open.length) say(status());
