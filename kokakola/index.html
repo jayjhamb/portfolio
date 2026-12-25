@@ -151,7 +151,7 @@ dialog[open]{display:flex;flex-direction:column}
 @keyframes halo{0%,100%{opacity:.25;transform:none}50%{opacity:.95;transform:scale(1.08)}}
 .hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--cream);border-radius:99px;padding:7px 16px;font-size:15px;line-height:1.3;white-space:nowrap;pointer-events:none;transition:opacity .3s;max-width:94%;z-index:3}
 .hint.gone{opacity:0}.hint.top{bottom:auto;top:66px}
-.ticket{position:relative;flex:0 1 auto;background:var(--cream);margin:-16px 10px 0;border:3.500px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 18px 14px;z-index:4;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:52%}
+.ticket{position:relative;flex:0 1 auto;background:var(--cream);margin:-16px 10px 0;border:3.500px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 18px 14px;z-index:4;display:flex;flex-direction:column;gap:6px;overflow:hidden auto;max-height:52%}
 .ticket h2{margin:0;font-size:clamp(25px,7.200vw,34px);line-height:1.08;color:var(--beet);padding-right:58px;min-height:44px;display:flex;align-items:center;text-wrap:balance}
 .ticket p{margin:0;font-size:16.500px;line-height:1.45;text-wrap:pretty}
 .ticket .after{font-weight:600;color:var(--beet);animation:rise .4s both}
@@ -855,7 +855,7 @@ const DOORS = [
     }, 'the letter');
   } },
 /* 10 -------------------------------------------------------- borsch */
-{ n: 10, title: 'your dad\'s borsch', bg: '#ffd9c7', fl: '#7fb8d8', alt: 'the two of them behind a big enamel pot, with borsch ingredients lined up', hint: 'tap things into the pot',
+{ n: 10, title: 'your dad\'s borsch', bg: '#ffd9c7', fl: '#7fb8d8', alt: 'the two of them behind a big enamel pot, with borsch ingredients lined up', hint: 'tap things into the pot', top: 1,
   note: 'the recipe, as well as two small animals can remember it.', after: 'it\'s good! it\'s not as good as your dad\'s, and we both know it.',
   icon: () => T(0, 8, .5, 0, pot({ soup: C.soup, top: creamHeart(0, -30, 1.8), face: 'happy' })),
   art: () => BG('#ffd9c7') + tiles(118, 292, '#ffece1', '#f3bfa9') + shelf(18, 72, 116, T(40, 52, .36, 0, garlic()) + T(74, 53, .34, 0, jar('#7cc29a', '#3f8f6d', 'salt')) + T(110, 51, .4, 0, can())) + pane(200, 22, 120, 74) +
@@ -961,7 +961,7 @@ const DOORS = [
     }, 'the card');
   } },
 /* 14 ------------------------------------------------- four elements */
-{ n: 14, title: 'four element fried rice', bg: '#ffe0b0', fl: '#d97f54', alt: 'the two of them in fighting stances behind a wok', hint: 'use all four elements',
+{ n: 14, title: 'four element fried rice', bg: '#ffe0b0', fl: '#d97f54', alt: 'the two of them in fighting stances behind a wok', hint: 'use all four elements', top: 1,
   note: 'avatar night, kitchen edition. neither of us can bend anything, but watch.', after: 'water, earth, fire, air, and a bit of soy sauce.',
   icon: () => T(0, 6, .82, 0, friedRice()),
   art: () => `${BG('#ffe0b0')}<circle cx="180" cy="130" r="118" fill="#ffeccb"/><circle cx="180" cy="130" r="92" fill="#fff6e2"/><g id="sw"></g><g id="ko">${T(58, 292, .94, 0, koala({ eyes: 'dot', mouth: 'flat', legs: 'none', armL: 'up', armR: 'reach', over: apron(C.leafLt, '#fff', 'leaf') }))}</g><g id="be">${T(304, 292, .94, 0, bear({ eyes: 'dot', mouth: 'flat', legs: 'none', armL: 'reach', armR: 'up', over: apron('#79b7dc', '#fff', 'fish') }))}</g>${counter(276, '#fff6ec', '#d97f54')}
@@ -1031,7 +1031,7 @@ const DOORS = [
     const off = () => { on = false; if (len > 260 && !c.fin) { c.fin = 1; c.done(); } }; cv.addEventListener('pointerup', off); cv.addEventListener('pointercancel', off);
   } },
 /* 18 ------------------------------------------------------- hot pot */
-{ n: 18, title: 'hot pot treaty', bg: '#f9c4a4', fl: '#c4604c', alt: 'a two-flavor hot pot with the koala on one side and the polar bear on the other', hint: 'tap things into the pot',
+{ n: 18, title: 'hot pot treaty', bg: '#f9c4a4', fl: '#c4604c', alt: 'a two-flavor hot pot with the koala on one side and the polar bear on the other', hint: 'tap things into the pot', top: 1,
   note: 'spicy side, not spicy side, and a small border war over the last fish ball.', after: 'the fish ball has chosen the koala. it was never close.',
   icon: () => T(0, 2, .33, 0, divided()) ,
   art: () => `${BG('#f9c4a4')}${tiles(100, 226, '#ffdcc6', '#f0ab86')}${T(48, 40, .74, 0, lantern(1, '火'), 'sway')}${T(312, 40, .74, 0, lantern(1, '锅'), 'sway')}<g id="ko">${T(84, 236, .98, 0, koala({ eyes: 'big', mouth: 'yum', legs: 'none', armR: 'reach' }))}</g><g id="be">${T(282, 236, .98, 0, bear({ eyes: 'big', mouth: 'yum', legs: 'none', armL: 'reach' }))}</g>${counter(216, '#d97b62', '#c4604c')}${steam(110, 176, .9, 2, '#ffe9d6')}${steam(252, 176, .9, 2)}${T(180, 236, 1.08, 0, divided())}<g id="fl"></g>${R(2, 322, 356, 44, 16, '#fff6ec')}<g id="row"></g><g id="last"></g><g id="talk"></g>`,
