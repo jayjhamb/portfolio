@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Punch the Baron</title>
+<meta name="claude:search" content="A stress-relief punching bag game. Tap or click a goofy anime villain, Baron von Snoot, who hangs from a chain in a boxing bag. Type what is bugging you and knock the letters off his sign. Combos, a mega punch and a knockout, drawn in bold yellow and pink manga style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{--y:#ffd426;--y2:#ffbf00;--pink:#ff2e6e;--ink:#1b1026;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--y);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;
+ display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,.big{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:relative;z-index:3;display:flex;gap:14px;align-items:center;padding:12px 16px;width:100%;max-width:900px;margin:auto;flex:none}
+h1{font-size:32px;margin:0;flex:none}
+.hp{flex:1;height:24px;border:3px solid var(--ink);border-radius:6px;background:var(--w);overflow:hidden;transform:skewX(-12deg)}
+#hp{height:100%;width:100%;background:var(--pink);transition:width .15s}
+#snd{flex:none;height:44px;padding:0 12px;border:3px solid var(--ink);border-radius:10px;background:var(--w);cursor:pointer;font-size:14px}
+@media(max-width:600px){header{flex-wrap:wrap;justify-content:space-between;gap:8px 14px}.hp{order:3;flex:1 0 calc(100% - 8px);margin:0 4px}#say{top:0}}
+#stage{position:relative;flex:1;min-height:0;cursor:pointer;touch-action:manipulation}
+#rays{position:absolute;inset:-60vmax;background:repeating-conic-gradient(var(--y2) 0 5deg,transparent 5deg 15deg);animation:r 90s linear infinite;pointer-events:none}
+@keyframes r{to{transform:rotate(360deg)}}
+#shake{position:absolute;inset:0}
+#man{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#combo{position:absolute;left:16px;top:8px;font-size:clamp(34px,9vw,64px);color:var(--pink);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none;transform:rotate(-7deg)}
+#say{position:absolute;right:max(12px,calc(50% - 330px));top:6px;max-width:150px;background:var(--w);border:3px solid var(--ink);border-radius:18px 18px 18px 2px;padding:7px 12px;font-size:15px;line-height:1.25;pointer-events:none}
+#ko{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:default}
+#ko[hidden]{display:none}
+#ko .big{font-size:clamp(110px,34vw,220px);color:var(--pink);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;transform:rotate(-6deg);padding:0 20px}
+#ko p{margin:0;background:var(--w);border:3px solid var(--ink);border-radius:10px;padding:6px 14px}
+.btn{min-height:48px;padding:0 22px;border:3px solid var(--ink);border-radius:12px;background:var(--pink);color:#1b1026;cursor:pointer;font-family:Bangers,Impact,sans-serif;font-size:24px;letter-spacing:.03em}
+footer{position:relative;z-index:3;background:var(--ink);color:var(--w);flex:none;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+footer>div{display:flex;gap:12px;align-items:end;max-width:640px;margin:auto}
+label{flex:1;font-size:14px}
+#word{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:10px;background:var(--w);color:var(--ink);font-size:16px;user-select:text;-webkit-user-select:text}
+#mega{position:relative;overflow:hidden;background:#fff}
+#mega i{position:absolute;inset:0 auto 0 0;width:0;background:var(--y)}
+#mega span{position:relative}
+#mega:disabled{cursor:default}
+#mega:not(:disabled){animation:p .5s infinite alternate}
+@keyframes p{to{transform:scale(1.06)}}
+</style></head><body>
+<header><h1>Punch the Baron</h1><div class="hp" role="img" aria-label="Baron's health"><div id="hp"></div></div><button id="snd" aria-pressed="true">Sound on</button></header>
+<main id="stage" aria-label="Tap the Baron to punch him. Keyboard: F and J punch, M for mega punch.">
+ <div id="shake"><div id="rays"></div>
+ <svg id="man" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true" stroke="#1b1026" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g id="swing">
+   <path d="M200-400V8M200 8L118 352M200 8L282 352" fill="none" stroke-width="12"/><path d="M200-400V8M200 8L118 352M200 8L282 352" fill="none" stroke="#b9b4c6" stroke-width="5" stroke-dasharray="9 9"/>
+   <g fill="#4b2a86"><path d="M160 555L152 618H184L188 555ZM212 555L216 618H248L240 555Z"/></g>
+   <path d="M120 634Q122 612 152 612H186V634ZM214 612H248Q278 612 280 634H214Z" fill="#fff"/>
+   <g id="armL"><path d="M122 372Q78 420 84 492" fill="none" stroke-width="30"/><path d="M122 372Q78 420 84 492" fill="none" stroke="#4b2a86" stroke-width="20"/><circle cx="84" cy="506" r="17" fill="#e9a06b"/></g>
+   <g id="armR"><path d="M278 372Q322 420 316 492" fill="none" stroke-width="30"/><path d="M278 372Q322 420 316 492" fill="none" stroke="#4b2a86" stroke-width="20"/><circle cx="316" cy="506" r="17" fill="#e9a06b"/></g>
+   <path d="M168 290H232V360H168Z" fill="#c97f4e"/>
+   <rect x="112" y="346" width="176" height="222" rx="30" fill="#e5233d"/><path d="M250 349Q284 350 285 380V538Q284 563 254 565Q264 460 250 349Z" fill="#a8122e" stroke="none"/>
+   <path d="M112 392H288M112 528H288" stroke-width="12"/><path d="M130 412V508" stroke="#ff8b98" stroke-width="7"/>
+   <path d="M108 372L92 300L172 346L200 372L228 346L308 300L292 372Q200 402 108 372Z" fill="#4b2a86"/><circle cx="200" cy="376" r="11" fill="#ffd426"/>
+   <g id="sign"><path d="M150 380L128 428M250 380L272 428" fill="none" stroke-width="4"/><rect x="92" y="426" width="216" height="72" rx="6" fill="#fff6dc"/><g id="letters" stroke="none" font-family="Bangers,Impact,sans-serif" text-anchor="middle" fill="#1b1026"></g></g>
+   <g id="head">
+    <path d="M124 190L72 150L92 226L128 238ZM276 190L328 150L308 226L272 238Z" fill="#e9a06b"/>
+    <path d="M116 140C112 230 124 258 146 284C136 330 170 344 200 332C230 344 264 330 254 284C276 258 288 230 284 140Z" fill="#f4b17c"/>
+    <path d="M262 138H282C286 230 274 256 252 284C262 326 232 341 204 330C246 318 226 288 240 262C258 230 262 190 262 138Z" fill="#dc8d58" stroke="none"/>
+    <path d="M200 312V328" fill="none"/>
+    <g id="face"></g>
+    <path d="M110 186C92 96 86 26 184 22C292-6 372 46 338 112C326 138 300 120 290 186L272 142C250 156 226 146 212 134C186 160 150 156 130 146Z" fill="#14a79b"/>
+    <path d="M150 62C200 36 280 34 312 76C270 60 210 62 168 92Z" fill="#7be8d8" stroke="none"/>
+    <path d="M128 100C190 122 270 112 316 100" fill="none" stroke-width="4"/>
+   </g>
+  </g>
+ </svg></div>
+ <canvas id="fx"></canvas>
+ <div id="combo" class="big"></div><div id="say" role="status">Tap my face. I dare you.</div>
+ <div id="ko" hidden><div class="big">K.O.!</div><p id="stats"></p><button class="btn" id="again">Hang him back up</button></div>
+</main>
+<footer><div><label for="word">What's bugging you?<input id="word" maxlength="14" autocomplete="off" placeholder="Mondays"></label><button class="btn" id="mega" disabled><i></i><span>Mega punch</span></button></div></footer>
+<script>{
+const $=i=>document.getElementById(i),I='#1b1026',R=Math.random,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const brow=(a,b)=>`<path d="M136 ${a}Q170 ${a-6} 200 ${b}Q230 ${a-6} 264 ${a}" fill="none" stroke-width="13"/>`;
+const nose='<path d="M192 196Q172 240 184 250Q200 262 216 250Q226 242 208 230" fill="#f4b17c"/><circle cx="222" cy="238" r="4" fill="#1b1026"/>';
+const stache='<path d="M198 262Q170 256 156 270M202 262Q230 256 244 270" fill="none" stroke-width="4"/>';
+const eye=(x,y,rx,ry,p)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff"/><circle cx="${x+3}" cy="${y+2}" r="${p}" fill="#7a1fd0" stroke-width="3"/>`;
+const bruise='<ellipse cx="160" cy="206" rx="34" ry="27" fill="#a65cc4" stroke="none"/>';
+const plaster='<g transform="rotate(-24 246 250)"><rect x="228" y="242" width="38" height="15" rx="6" fill="#ffe7c2" stroke-width="3"/></g>';
+const F={
+ smug:brow(172,184)+eye(162,204,24,15,7)+eye(240,206,19,13,6)+'<path d="M136 202Q160 184 188 202M220 204Q240 188 262 204" fill="#f4b17c"/>'+nose+stache+'<path d="M170 284Q214 300 240 274" fill="none"/><path d="M212 290L218 303L225 286Z" fill="#fff" stroke-width="3"/>',
+ mad:brow(164,192)+eye(162,206,23,15,6)+eye(240,207,19,14,5)+nose+stache+'<path d="M168 292L182 282L196 292L210 282L224 292L236 284" fill="none"/><path d="M246 152q10 2 10-9M262 143q0 11 10 9M272 162q-10-1-10 8M256 170q0-10-10-8" fill="none" stroke="#ff2e6e"/>',
+ scared:bruise+brow(162,154)+eye(162,204,27,25,4)+eye(240,204,23,23,3)+nose+stache+'<path d="M166 288Q184 272 202 284T238 282Q236 306 202 304T166 288Z" fill="#7d1230"/><path d="M278 176q-12 20 0 24q12-4 0-24Z" fill="#6fd3ff" stroke-width="3"/>',
+ wreck:bruise+'<ellipse cx="256" cy="262" rx="22" ry="15" fill="#e2568b" stroke="none"/>'+brow(166,152)+'<path d="M138 208Q162 222 186 206" fill="none" stroke-width="7"/>'+eye(240,204,23,21,4)+'<path d="M228 224Q222 262 232 300H250Q242 262 254 222Z" fill="#6fd3ff" stroke-width="3"/>'+nose+stache+'<path d="M162 296Q198 262 226 294Q196 314 162 296Z" fill="#7d1230"/><path d="M180 285V295H191V280Z" fill="#fff" stroke-width="3"/>'+plaster,
+ hit:brow(160,176)+'<path d="M142 188L182 204L142 220M260 188L222 204L260 220" fill="none" stroke-width="7"/>'+nose+'<path d="M160 276Q200 262 240 274Q246 318 204 318Q162 318 160 276Z" fill="#7d1230"/><path d="M178 306Q204 288 226 306Q204 320 178 306Z" fill="#ff7f9d" stroke="none"/><path d="M176 272V283H190V270Z" fill="#fff" stroke-width="3"/>',
+ ko:bruise+brow(160,156)+'<path d="M144 188L180 222M180 188L144 222M224 188L256 222M256 188L224 222" fill="none" stroke-width="8"/>'+nose+'<path d="M166 282H238Q234 306 202 306Q170 306 166 282Z" fill="#7d1230"/><path d="M206 292H234V326Q220 342 206 326Z" fill="#ff7f9d"/>'+plaster};
+const lines={smug:['Is that a tickle?','My hair felt that. Barely.','Careful, this jaw is imported.'],mad:['Okay, rude.','Not the pompadour!','I bruise like a peach!'],scared:['Can we talk about this?','My mother will hear of this!','Who trained you?!'],wreck:['I take it all back!','I see two of you...','Tell my hair I love it.']};
+const pow=['POW','BAM','WHAM','THWACK','KAPOW','BONK','SMACK'];
+let hp=100,combo=0,best=0,hits=0,charge=0,last=0,ang=0,vel=0,sq=0,quake=0,fly=0,over=false,side=1,parts=[],fists=[],hitT=0,face='',on=true,ac,gone=new Set,prev=performance.now(),W=0,H=0;
+const cv=$('fx'),c=cv.getContext('2d');
+const ro=new ResizeObserver(()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)});ro.observe(cv);
+const mood=()=>hp>72?'smug':hp>44?'mad':hp>20?'scared':'wreck';
+const setFace=f=>{if(f!==face)$('face').innerHTML=F[face=f]};
+const text=()=>[...($('word').value.trim()||'Mondays').toUpperCase()];
+function sign(){const L=text(),s=Math.min(46,300/L.length),g=$('letters'),st=Math.min(28,196/L.length);g.textContent='';L.forEach((ch,i)=>{if(gone.has(i))return;const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=ch;t.dataset.i=i;t.setAttribute('x',200+(i-(L.length-1)/2)*st);t.setAttribute('y',462+s*.36);t.setAttribute('font-size',s);g.append(t)})}
+function thud(m){if(!on)return;try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(m?190:150+R()*60,t);o.frequency.exponentialRampToValueAtTime(38,t+(m?.45:.16));g.gain.setValueAtTime(m?.9:.6,t);g.gain.exponentialRampToValueAtTime(.001,t+(m?.6:.2));o.connect(g).connect(ac.destination);o.start();o.stop(t+.6);
+ const n=ac.sampleRate*.09|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n)**2*.5;const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start()}catch{}}
+function burst(x,y,n,m){for(let i=0;i<n;i++){const a=R()*6.28,v=(120+R()*420)*(m?1.7:1);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,r:5+R()*10,t:.7,l:.7,k:'star',col:['#ff2e6e','#fff','#14a79b'][i%3],a:R()*6})}}
+function punch(x,y,m){
+ if(over)return;const now=performance.now(),b=cv.getBoundingClientRect();
+ if(x==null){side=-side;x=b.left+W/2+side*W*.05;y=b.top+H*.36}else side=x<b.left+W/2?-1:1;
+ x-=b.left;y-=b.top;
+ combo=now-last<1100?combo+1:1;last=now;hits++;best=Math.max(best,combo);
+ hp=Math.max(0,hp-(m?24:1.4+Math.min(combo,25)*.05));charge=m?0:Math.min(100,charge+5);
+ vel-=side*(m?9:3.2);sq=m?1:.5;quake=m?26:8;hitT=now+(m?500:190);setFace('hit');thud(m);navigator.vibrate?.(m?60:15);
+ fists.push({x,y,s:side,t:0,m});burst(x,y,m?46:11,m);
+ parts.push({x:x+side*50,y:y-60,vx:side*30,vy:-70,t:.6,l:.6,k:'word',s:m?'MEGA!!':pow[R()*pow.length|0],r:m?78:34+Math.min(combo,20),a:(R()-.5)*.5});
+ for(let q=m?4:1;q--;){const ls=[...$('letters').children];if(!ls.length)break;const e=ls[R()*ls.length|0],r=e.getBoundingClientRect();gone.add(+e.dataset.i);parts.push({x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,vx:-side*(150+R()*300),vy:-300-R()*250,t:1.2,l:1.2,k:'let',s:e.textContent,r:40,a:0,w:(R()-.5)*16});e.remove()}
+ if(!$('letters').children.length){parts.push({x:W/2,y:H*.72,vx:0,vy:-50,t:1,l:1,k:'word',s:'SHATTERED!',r:Math.min(60,W/7),a:-.1});gone.clear();setTimeout(sign,650)}
+ if(hits%7===0||m){const l=lines[mood()];$('say').textContent=l[R()*l.length|0]}
+ if(hp<=0)ko();ui()}
+function ui(){$('hp').style.width=hp+'%';$('combo').textContent=combo>1?combo+' hits':'';$('mega').disabled=charge<100||over;$('mega').firstChild.style.width=charge+'%'}
+function ko(){over=true;setFace('ko');fly=.001;$('say').hidden=true;let rec=0;try{rec=+localStorage.punchBest||0;localStorage.punchBest=Math.max(rec,best)}catch{}
+ setTimeout(()=>{$('stats').textContent=`${hits} punches, best combo ${best}${best>rec?' (new record)':''}`;$('ko').hidden=false;$('again').focus({preventScroll:true})},900)}
+function reset(){hp=100;combo=hits=best=charge=0;ang=.5;vel=0;fly=0;over=false;gone.clear();sign();setFace('smug');$('ko').hidden=true;$('say').hidden=false;$('say').textContent='Round two? My hair is ready.';ui()}
+function star(x,y,r,a){c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.45:r;c.lineTo(x+Math.cos(a+i*.628)*q,y+Math.sin(a+i*.628)*q)}c.closePath()}
+function glove(f){const p=f.t/.24,z=f.m?2:1,o=p<.3?(1-p/.3)*190:(p-.3)*250;c.save();c.translate(f.x+f.s*(o+22*z),f.y+o*.45);c.scale(f.s*z,z);c.rotate(.3);c.lineWidth=5;c.strokeStyle=I;c.fillStyle='#fff';c.beginPath();c.rect(38,-20,30,40);c.fill();c.stroke();c.fillStyle='#ff2e6e';c.beginPath();c.ellipse(6,0,40,33,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(12,-25,19,12,-.2,0,7);c.fill();c.stroke();c.restore()}
+function tick(now){const dt=Math.min(.033,(now-prev)/1000);prev=now;
+ vel+=(-ang*38-vel*2.3)*dt;ang+=vel*dt;sq*=.0001**dt;quake*=.002**dt;
+ if(!over&&now>hitT)setFace(mood());
+ if(combo&&now-last>1100&&!over){combo=0;ui()}
+ if(fly)fly+=dt;const z=fly?Math.max(0,1-fly*1.1):1,k=fly?` translate(${-side*fly*420} ${-fly*620}) rotate(${-side*fly*900} 200 300) translate(200 300) scale(${z}) translate(-200 -300)`:'';
+ $('swing').setAttribute('transform',`rotate(${ang*32} 200 -60)`+k);
+ $('head').setAttribute('transform',`rotate(${ang*26+vel*2} 200 320) translate(200 330) scale(${1+sq*.16} ${1-sq*.15}) translate(-200 -330)`);
+ $('armL').setAttribute('transform',`rotate(${vel*9} 122 372)`);$('armR').setAttribute('transform',`rotate(${vel*9} 278 372)`);
+ $('shake').style.transform=calm?'':`translate(${(R()-.5)*quake}px,${(R()-.5)*quake}px)`;
+ c.clearRect(0,0,W,H);c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
+ fists=fists.filter(f=>(f.t+=dt)<.24);fists.forEach(glove);
+ parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=Math.min(1,p.t/p.l*2.5);c.strokeStyle=I;
+  if(p.k==='star'){p.vy+=900*dt;star(p.x,p.y,p.r,p.a+=dt*6);c.lineWidth=3;c.fillStyle=p.col;c.fill();c.stroke()}
+  else{if(p.k==='let'){p.vy+=1100*dt;p.a+=p.w*dt}c.save();c.translate(p.x,p.y);c.rotate(p.a);c.font=`${p.r}px Bangers,Impact,sans-serif`;c.lineWidth=9;c.strokeText(p.s,0,0);c.fillStyle=p.k==='let'?'#ff2e6e':'#fff';c.fillText(p.s,0,0);c.restore()}}
+ c.globalAlpha=1;requestAnimationFrame(tick)}
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('#ko'))return;$('word').blur();punch(e.clientX,e.clientY)});
+$('mega').addEventListener('click',()=>{if(charge>=100)punch(null,null,true)});
+$('again').addEventListener('click',reset);
+$('snd').addEventListener('click',()=>{on=!on;$('snd').textContent=on?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',on)});
+$('word').addEventListener('input',()=>{gone.clear();sign()});
+$('word').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+addEventListener('keydown',e=>{if(e.target.id==='word'||e.repeat)return;const k=e.key.toLowerCase();if(k==='f'||k==='j')punch();if(k==='m'&&charge>=100)punch(null,null,true)});
+window.claude?.hot?.snapshot?.(()=>({w:$('word').value}));
+const start=d=>{if(d?.w)$('word').value=d.w;sign();ui()};
+setFace('smug');start({});if(window.claude?.hot?.ready)window.claude.hot.ready(start);
+requestAnimationFrame(tick);
+}</script></body></html>
